@@ -12,6 +12,8 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
+- [x] **Fix pass del aviso de serie (08/12, PR pendiente)** — tras la revisión del PR #31: el harness cubre 6 escenarios (CBT faltante, fallo asimétrico, jubilación caída) y valida el contenido de la última fila; `hasta` sale de `Math.max`; el frontend usa `interpretarRespuestaSerie` (tolera el contrato nuevo `{ datos, meta }` y el viejo array durante el edge-cache) y respeta el `meta` del backend cuando `datos` viene vacío; `#aviso-serie` es `role="status" aria-live="polite"`; `AGENTS.md` documenta los harness. v2.3.1.
+
 - [x] **Aviso de serie truncada (08/12, PR #31)** — `/api/serie-historica` ahora devuelve `{ datos, meta }` con `hasta`, `apiDisponible` y `motivo` (`ok` / `api-caida` / `sin-datos-nuevos`). El frontend muestra un banner ámbar entre KPIs y gráfico cuando la API oficial no responde o no publicó años nuevos, en vez de truncar la serie en silencio (caso real: datos.gob.ar HTTP 521 el 08/12 dejaba la serie en 2024). Verificado con harness `scripts/verificar-meta-serie.mjs` (3 motivos) y `scripts/verificar-aviso.mjs` (5 casos) + browser headless.
 
 - [x] **Tooltips en controles del gráfico (21/10, PR #27)** — title nativo en Escala Logarítmica / Valores / Cobertura con explicación en lenguaje llano. Desktop-only (el hover no existe en touch; queda como semántica accesible).
