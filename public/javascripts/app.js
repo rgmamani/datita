@@ -3,6 +3,7 @@ import { economicData, formatMoney } from './modules/datos.js';
 import { renderKPIs, setKpisCargando } from './modules/kpis.js';
 import { renderTable, toggleOrdenAnio } from './modules/tabla.js';
 import { initChart, rebuildChart, setMode, toggleLogScale } from './modules/grafico.js';
+import { renderAvisoSerie } from './modules/aviso.js';
 
 // Conecta todos los event listeners de la página
 function setupEventListeners() {
@@ -112,24 +113,29 @@ const EconomicData = {
   refreshData: async function() {
     try {
       const response = await fetch('/api/serie-historica');
-      const data = await response.json();
-      if (data && data.length > 0) {
+      const payload = await response.json();
+      const serie = payload && Array.isArray(payload.datos) ? payload.datos : null;
+
+      if (serie && serie.length > 0) {
         // Update economicData with fresh data from API
         economicData.length = 0;
-        economicData.push(...data);
+        economicData.push(...serie);
         // Re-render
         renderKPIs();
         renderTable();
         rebuildChart();
+        renderAvisoSerie(payload.meta);
         // Revelar los valores en vivo con fade
         setKpisCargando(false);
       } else {
-        // Sin datos: revelar el fallback
+        // Sin datos: revelar el fallback y avisar que no se pudo consultar
+        renderAvisoSerie({ motivo: 'api-caida', hasta: economicData.length > 0 ? economicData[economicData.length - 1].year : null });
         setKpisCargando(false);
       }
     } catch (error) {
       console.error('Error refreshing data from API:', error);
-      // Error: revelar el fallback de datos.js
+      // Error: revelar el fallback de datos.js y avisar
+      renderAvisoSerie({ motivo: 'api-caida', hasta: economicData.length > 0 ? economicData[economicData.length - 1].year : null });
       setKpisCargando(false);
     }
   }
@@ -137,3 +143,4 @@ const EconomicData = {
 
 window.EconomicData = EconomicData;
 window.EconomicData.formatMoney = formatMoney;
+window.EconomicData.renderAvisoSerie = renderAvisoSerie;

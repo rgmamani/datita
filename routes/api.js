@@ -119,7 +119,7 @@ router.get("/datos-economicos", async (req, res) => {
 
 // Información de versión de la app (leída de package.json)
 const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
-const FECHA_ACTUALIZACION_APP = '19/10/2026';
+const FECHA_ACTUALIZACION_APP = '08/12/2026';
 
 router.get('/version', (req, res) => {
     res.json({
@@ -153,73 +153,95 @@ async function fetchSerieCompleta(idSerie, start) {
     }
 }
 
-// Agrega los años más recientes (desde el último año del JSON) con datos oficiales vivos
+// Agrega los años más recientes (desde el último año del JSON) con datos oficiales vivos.
+// Devuelve { datos, meta } para que el frontend pueda avisar si la serie quedó truncada.
 async function construirSerieExtendida() {
     const base = serieHistorica.map(item => ({
         ...item,
         cobertura: parseFloat(((item.smvm / item.cbt) * 100).toFixed(1))
     }));
 
-    try {
-        const anioBase = serieHistorica.length > 0 ? serieHistorica[serieHistorica.length - 1].year : 2016;
-        const start = `${anioBase + 1}-01-01`;
+    const anioBase = serieHistorica.length > 0 ? serieHistorica[serieHistorica.length - 1].year : 2016;
+    const start = `${anioBase + 1}-01-01`;
 
-        // Jubilación se pide aparte: si falla, la serie se extiende igual (sin haber)
-        const [smvmRows, cbtRows, jubRows] = await Promise.all([
-            fetchSerieCompleta(SERIES_IDS.smvm, start),
-            fetchSerieCompleta(SERIES_IDS.cbt, start),
-            fetchSerieCompleta(SERIES_IDS.jubilacion, start).catch(() => null)
-        ]);
+    // Cada serie captura su error por separado: así distinguimos API caída de "sin datos nuevos"
+    const capturar = (promesa) => promesa
+        .then(rows => ({ rows }))
+        .catch(error => ({ error }));
 
-        if (smvmRows.length === 0 || cbtRows.length === 0) return base;
+    const [rSmvm, rCbt, rJub] = await Promise.all([
+        capturar(fetchSerieCompleta(SERIES_IDS.smvm, start)),
+        capturar(fetchSerieCompleta(SERIES_IDS.cbt, start)),
+        capturar(fetchSerieCompleta(SERIES_IDS.jubilacion, start))
+    ]);
 
-        // Agrupar por año: último valor de cada serie en cada año
-        const ultimoPorAnio = (rows) => {
-            const mapa = {};
-            for (const row of rows) {
-                const anio = parseInt(row.fecha.slice(0, 4), 10);
-                if (!mapa[anio] || row.fecha > mapa[anio].fecha) mapa[anio] = row;
-            }
-            return mapa;
-        };
-        const smvmPorAnio = ultimoPorAnio(smvmRows);
-        const cbtPorAnio = ultimoPorAnio(cbtRows);
-        const jubPorAnio = jubRows && jubRows.length > 0 ? ultimoPorAnio(jubRows) : {};
+    const apiDisponible = !rSmvm.error && !rCbt.error;
 
-        const aniosNuevos = Object.keys(smvmPorAnio)
-            .map(Number)
-            .filter(a => a > anioBase)
-            .sort();
-
-        for (const anio of aniosNuevos) {
-            const smvm = smvmPorAnio[anio];
-            const cbt = cbtPorAnio[anio] || null;
-            if (!cbt) continue;
-
-            const mesSmvm = MESES_ES[parseInt(smvm.fecha.slice(5, 7), 10) - 1];
-            const mesCbt = MESES_ES[parseInt(cbt.fecha.slice(5, 7), 10) - 1];
-            const valorCbt = Math.round(cbt.valor);
-            const jub = jubPorAnio[anio] || null;
-
-            const fila = {
-                year: anio,
-                smvm: Math.round(smvm.valor),
-                cbt: valorCbt,
-                note: `Datos oficiales en vivo: SMVM ${mesSmvm} ${anio}; CBT ${mesCbt} ${anio} (API datos.gob.ar).`,
-                cobertura: parseFloat(((smvm.valor / valorCbt) * 100).toFixed(1))
+    if (apiDisponible) {
+        try {
+            // Agrupar por año: último valor de cada serie en cada año
+            const ultimoPorAnio = (rows) => {
+                const mapa = {};
+                for (const row of rows) {
+                    const anio = parseInt(row.fecha.slice(0, 4), 10);
+                    if (!mapa[anio] || row.fecha > mapa[anio].fecha) mapa[anio] = row;
+                }
+                return mapa;
             };
-            if (jub) {
-                fila.jubilacion = Math.round(jub.valor * 100) / 100;
-                const mesJub = MESES_ES[parseInt(jub.fecha.slice(5, 7), 10) - 1];
-                fila.note += ` Haber mín. jubilatorio ${mesJub} ${anio} (ANSES).`;
+            const smvmPorAnio = ultimoPorAnio(rSmvm.rows);
+            const cbtPorAnio = ultimoPorAnio(rCbt.rows);
+            const jubPorAnio = rJub.rows && rJub.rows.length > 0 ? ultimoPorAnio(rJub.rows) : {};
+
+            const aniosNuevos = Object.keys(smvmPorAnio)
+                .map(Number)
+                .filter(a => a > anioBase)
+                .sort();
+
+            for (const anio of aniosNuevos) {
+                const smvm = smvmPorAnio[anio];
+                const cbt = cbtPorAnio[anio] || null;
+                if (!cbt) continue;
+
+                const mesSmvm = MESES_ES[parseInt(smvm.fecha.slice(5, 7), 10) - 1];
+                const mesCbt = MESES_ES[parseInt(cbt.fecha.slice(5, 7), 10) - 1];
+                const valorCbt = Math.round(cbt.valor);
+                const jub = jubPorAnio[anio] || null;
+
+                const fila = {
+                    year: anio,
+                    smvm: Math.round(smvm.valor),
+                    cbt: valorCbt,
+                    note: `Datos oficiales en vivo: SMVM ${mesSmvm} ${anio}; CBT ${mesCbt} ${anio} (API datos.gob.ar).`,
+                    cobertura: parseFloat(((smvm.valor / valorCbt) * 100).toFixed(1))
+                };
+                if (jub) {
+                    fila.jubilacion = Math.round(jub.valor * 100) / 100;
+                    const mesJub = MESES_ES[parseInt(jub.fecha.slice(5, 7), 10) - 1];
+                    fila.note += ` Haber mín. jubilatorio ${mesJub} ${anio} (ANSES).`;
+                }
+                base.push(fila);
             }
-            base.push(fila);
+        } catch (error) {
+            // La API respondió pero el armado falló: se reporta como sin datos nuevos
+            console.warn('No se pudo armar la extensión de la serie:', error.message);
         }
-        return base;
-    } catch (error) {
-        console.warn('No se pudo extender la serie con datos reales:', error.message);
-        return base;
+    } else {
+        const causa = (rSmvm.error || rCbt.error).message;
+        console.warn('No se pudo consultar la API oficial:', causa);
     }
+
+    let motivo = 'ok';
+    if (!apiDisponible) motivo = 'api-caida';
+    else if (base.length === serieHistorica.length) motivo = 'sin-datos-nuevos';
+
+    return {
+        datos: base,
+        meta: {
+            hasta: base.length > 0 ? base[base.length - 1].year : null,
+            apiDisponible,
+            motivo
+        }
+    };
 }
 
 // Endpoint para la serie evolutiva del gráfico (JSON histórico + años recientes del API oficial)
