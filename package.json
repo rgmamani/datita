@@ -3,7 +3,8 @@
   "version": "2.3.1",
   "private": true,
   "scripts": {
-    "start": "node ./bin/www"
+    "start": "node ./bin/www",
+    "verify": "node scripts/verificar-meta-serie.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar-aviso.mjs"
   },
   "keywords": [
     "web"
