@@ -1,5 +1,5 @@
 // Entrada de la app: carga módulos, conecta eventos y sandbox de datos
-import { economicData, formatMoney } from './modules/datos.js';
+import { economicData, formatMoney, interpretarRespuestaSerie } from './modules/datos.js';
 import { renderKPIs, setKpisCargando } from './modules/kpis.js';
 import { renderTable, toggleOrdenAnio } from './modules/tabla.js';
 import { initChart, rebuildChart, setMode, toggleLogScale } from './modules/grafico.js';
@@ -107,6 +107,11 @@ document.addEventListener('DOMContentLoaded', () => {
   cargarUltimoDato();
 });
 
+// Último año del fallback local (para el aviso cuando no hay respuesta utilizable)
+function ultimoAnioLocal() {
+  return economicData.length > 0 ? economicData[economicData.length - 1].year : null;
+}
+
 // Export for potential API data integration
 const EconomicData = {
   economicData,
@@ -114,7 +119,7 @@ const EconomicData = {
     try {
       const response = await fetch('/api/serie-historica');
       const payload = await response.json();
-      const serie = payload && Array.isArray(payload.datos) ? payload.datos : null;
+      const { datos: serie, meta } = interpretarRespuestaSerie(payload);
 
       if (serie && serie.length > 0) {
         // Update economicData with fresh data from API
@@ -124,18 +129,18 @@ const EconomicData = {
         renderKPIs();
         renderTable();
         rebuildChart();
-        renderAvisoSerie(payload.meta);
+        renderAvisoSerie(meta);
         // Revelar los valores en vivo con fade
         setKpisCargando(false);
       } else {
-        // Sin datos: revelar el fallback y avisar que no se pudo consultar
-        renderAvisoSerie({ motivo: 'api-caida', hasta: economicData.length > 0 ? economicData[economicData.length - 1].year : null });
+        // Sin datos: respetar el motivo que informó el backend; si no hay meta, fue una falla
+        renderAvisoSerie(meta || { motivo: 'api-caida', hasta: ultimoAnioLocal() });
         setKpisCargando(false);
       }
     } catch (error) {
       console.error('Error refreshing data from API:', error);
       // Error: revelar el fallback de datos.js y avisar
-      renderAvisoSerie({ motivo: 'api-caida', hasta: economicData.length > 0 ? economicData[economicData.length - 1].year : null });
+      renderAvisoSerie({ motivo: 'api-caida', hasta: ultimoAnioLocal() });
       setKpisCargando(false);
     }
   }
