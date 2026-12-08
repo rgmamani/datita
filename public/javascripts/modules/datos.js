@@ -31,3 +31,16 @@ export const economicData = [
 export const formatMoney = (val) => {
   return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(val);
 };
+
+// Interpreta la respuesta de /api/serie-historica.
+// Acepta el contrato actual ({ datos, meta }) y el viejo (array), para tolerar
+// la ventana de edge-cache con una función del backend anterior.
+// Devuelve { datos: Registro[] | null, meta: MetaSerie | null }.
+export const interpretarRespuestaSerie = (payload) => {
+  if (Array.isArray(payload)) return { datos: payload, meta: null };
+  if (payload && Array.isArray(payload.datos)) {
+    return { datos: payload.datos, meta: payload.meta || null };
+  }
+  return { datos: null, meta: null };
+};
+

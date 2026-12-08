@@ -9,7 +9,7 @@ npm start                          # node ./bin/www → http://localhost:3000
 npx vercel --prod --yes            # deploy manual a producción (repo ya vinculado a Vercel)
 ```
 
-- No existen scripts de test, lint ni typecheck. Verificar cambios pidiendo a los endpoints: `/` (200), `/api/version`, `/api/serie-historica` (27 registros), `/api/datos-economicos`.
+- Verificación: `node scripts/verificar-meta-serie.mjs` (6 escenarios de `meta` y contenido de la última fila) y `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar-aviso.mjs` (banner + interpretación de la respuesta). Smoke de endpoints: `/` (200), `/api/version`, `/api/serie-historica` (objeto `{ datos, meta }`: 25 registros base 2000–2024 + años en vivo), `/api/datos-economicos`. No hay lint ni typecheck.
 - Requiere Node >= 22 (se usa `fetch` global). PowerShell en dev local: no hay binarios Unix.
 
 ## Arquitectura (no obvia por los nombres)
@@ -18,7 +18,7 @@ npx vercel --prod --yes            # deploy manual a producción (repo ya vincul
 - **`public/` + rewrites**: en Vercel los archivos de `public/` se sirven estáticos y ganan sobre los rewrites de `vercel.json`; todo lo demás va a la función `/api`. No cambiar este patrón sin entender el orden filesystem → rewrite.
 - El warning de build *"Internal rewrites in backend framework projects now route requests..."* es conocido y los endpoints funcionan — no "corregirlo" a ciegas.
 - `routes/index.js` (router `/`) es código muerto en local: `express.static` atiende `/` antes que el router. Existe como fallback `sendFile`.
-- **Frontend**: una sola página (`public/index.html`) con módulos ES nativos (sin bundler, todo por **CDN**): la entrada es `public/javascripts/app.js` (wiring DOM, eventos, `window.EconomicData`) que importa desde `public/javascripts/modules/` (`datos.js` = serie fallback + formatMoney, `kpis.js`, `tabla.js`, `grafico.js`). El `tailwind.config` inline en el HTML debe espejar `tailwind.config.js` — cambiar ambos. Módulos nuevos = `type="module"`; verificar con browser headless (`--dump-dom`) que se renderizan las 27 filas.
+- **Frontend**: una sola página (`public/index.html`) con módulos ES nativos (sin bundler, todo por **CDN**): la entrada es `public/javascripts/app.js` (wiring DOM, eventos, `window.EconomicData`) que importa desde `public/javascripts/modules/` (`datos.js` = serie fallback + formatMoney, `kpis.js`, `tabla.js`, `grafico.js`, `aviso.js` = banner de serie truncada). El `tailwind.config` inline en el HTML debe espejar `tailwind.config.js` — cambiar ambos. Módulos nuevos = `type="module"`; verificar con browser headless (`--dump-dom`) que se renderizan las filas de la tabla (25 base + años en vivo).
 - `docs/links-de-interes.md` es la lista de fuentes oficiales del proyecto (API de series, catalogo sspm, páginas de difusión). `docs/backlog.md` mantiene las tareas pendientes de cada sesión — mantenerlo al día.
 
 ## Datos (API oficial datos.gob.ar)
