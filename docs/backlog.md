@@ -4,7 +4,7 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Pendiente (confirmado)
 
-(nada — todo lo confirmado está resuelto)
+- [ ] Marcar el check `verify` como required en el ruleset `Main protection`: el workflow ya corre en cada PR a `main` y en cada push a `main`, pero hoy es advisory (un PR puede mergearse con el check en rojo). Requiere agregar `required_status_checks` con el nombre exacto `verify`.
 
 ## Descartados
 
