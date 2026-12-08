@@ -234,17 +234,22 @@ async function construirSerieExtendida() {
     if (!apiDisponible) motivo = 'api-caida';
     else if (base.length === serieHistorica.length) motivo = 'sin-datos-nuevos';
 
+    // Math.max: no depender del orden del JSON curado para reportar el último año
+    const hasta = base.length > 0 ? Math.max(...base.map(fila => fila.year)) : null;
+
     return {
         datos: base,
         meta: {
-            hasta: base.length > 0 ? base[base.length - 1].year : null,
+            hasta,
             apiDisponible,
             motivo
         }
     };
 }
 
-// Endpoint para la serie evolutiva del gráfico (JSON histórico + años recientes del API oficial)
+// Endpoint para la serie evolutiva del gráfico.
+// Responde { datos: Registro[], meta: { hasta, apiDisponible, motivo } }, donde
+// motivo es 'ok' | 'api-caida' | 'sin-datos-nuevos' (lo usa el banner del frontend).
 router.get("/serie-historica", async (req, res) => {
     try {
         const cacheKey = 'serie-historica';
