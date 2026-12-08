@@ -12,6 +12,8 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
+- [x] **CI de verificación (08/12, PR pendiente)** — `.github/workflows/verify.yml` corre `npm run verify` (los dos harness) en PRs a `main` y pushes a `main`, con Node 22, caché de npm, `permissions: contents: read`, timeout de 5 min y cancelación de runs viejos por ref. Sin deploy: Vercel sigue por su integración. `npm run verify` también queda como comando local.
+
 - [x] **Fix pass del aviso de serie (08/12, PR #33)** — tras la revisión del PR #31: el harness cubre 6 escenarios (CBT faltante, fallo asimétrico, jubilación caída) y valida el contenido de la última fila; `hasta` sale de `Math.max`; el frontend usa `interpretarRespuestaSerie` (tolera el contrato nuevo `{ datos, meta }` y el viejo array durante el edge-cache) y respeta el `meta` del backend cuando `datos` viene vacío; `#aviso-serie` es `role="status" aria-live="polite"`; `AGENTS.md` documenta los harness. v2.3.1.
 
 - [x] **Aviso de serie truncada (08/12, PR #31)** — `/api/serie-historica` ahora devuelve `{ datos, meta }` con `hasta`, `apiDisponible` y `motivo` (`ok` / `api-caida` / `sin-datos-nuevos`). El frontend muestra un banner ámbar entre KPIs y gráfico cuando la API oficial no responde o no publicó años nuevos, en vez de truncar la serie en silencio (caso real: datos.gob.ar HTTP 521 el 08/12 dejaba la serie en 2024). Verificado con harness `scripts/verificar-meta-serie.mjs` (3 motivos) y `scripts/verificar-aviso.mjs` (5 casos) + browser headless.

@@ -9,7 +9,7 @@ npm start                          # node ./bin/www → http://localhost:3000
 npx vercel --prod --yes            # deploy manual a producción (repo ya vinculado a Vercel)
 ```
 
-- Verificación: `node scripts/verificar-meta-serie.mjs` (6 escenarios de `meta` y contenido de la última fila) y `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verificar-aviso.mjs` (banner + interpretación de la respuesta). Smoke de endpoints: `/` (200), `/api/version`, `/api/serie-historica` (objeto `{ datos, meta }`: 25 registros base 2000–2024 + años en vivo), `/api/datos-economicos`. No hay lint ni typecheck.
+- Verificación: `npm run verify` (corre `scripts/verificar-meta-serie.mjs`: 6 escenarios de `meta` y contenido de la última fila; y `scripts/verificar-aviso.mjs`: banner + interpretación de la respuesta). GitHub Actions corre ese mismo comando en cada PR a `main` y push a `main` (`.github/workflows/verify.yml`). Smoke de endpoints: `/` (200), `/api/version`, `/api/serie-historica` (objeto `{ datos, meta }`: 25 registros base 2000–2024 + años en vivo), `/api/datos-economicos`. No hay lint ni typecheck.
 - Requiere Node >= 22 (se usa `fetch` global). PowerShell en dev local: no hay binarios Unix.
 
 ## Arquitectura (no obvia por los nombres)
