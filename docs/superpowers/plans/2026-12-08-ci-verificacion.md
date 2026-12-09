@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-08-ci-verificacion-design.md`
 
+> **Nota (09/12/2026):** registro histórico de la implementación del 08/12. El workflow evolucionó después: `runs-on` fijo a `ubuntu-24.04`, `cancel-in-progress` solo para PRs y `npm ci --no-audit --no-fund` (PR #37). La fuente de verdad es `.github/workflows/verify.yml`; los snippets de este plan reflejan el as-built original.
+
 ## Global Constraints
 
 - Trabajar en el branch `feat/ci-verificacion` (ya creado; contiene el commit del spec `d95c583`). Nunca pushear a `main` directo; PR con merge commit.
