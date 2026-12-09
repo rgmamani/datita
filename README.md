@@ -33,7 +33,7 @@ This project aims to consolidate and present essential economic indicators in a 
 
 ### Prerequisites
 
-* Node.js (>= 22.14)
+* Node.js (>= 22)
 * npm (>= 10.9)
 
 ### Installation
