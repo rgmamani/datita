@@ -13,7 +13,7 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
-- [x] **Node de Vercel fijado en 22.x (09/12, PR pendiente)** — `engines.node` de `package.json` **pisa** el Node.js Version del Project Setting: el `>=22` del fix pass (#37) llevó producción de 24.x a 26.x y habilitó auto-upgrade de majors. Ahora `22.x`, en paridad con el CI (Node 22) y con el mínimo documentado; nota en `AGENTS.md` y piso del README alineado a `>= 22`. El build de Vercel del merge debe usar 22.x.
+- [x] **Node de Vercel fijado en 22.x (09/12, PR #39)** — `engines.node` de `package.json` **pisa** el Node.js Version del Project Setting: el `>=22` del fix pass (#37) llevó producción de 24.x a 26.x y habilitó auto-upgrade de majors. Ahora `22.x`, en paridad con el CI (Node 22) y con el mínimo documentado; nota en `AGENTS.md` y piso del README alineado a `>= 22`. Verificado en el build de producción del merge (`26.x` → `22.x`, sin warning de auto-upgrade).
 
 - [x] **Fix pass del review del CI (08/12, PR #37)** — `cancel-in-progress` condicionado a PRs (el run en curso de `main` ya no se cancela; en ráfagas queda solo el último pendiente en cola), `runs-on` fijado a `ubuntu-24.04` (el alias `ubuntu-latest` rotó a 26.04), `npm ci --no-audit --no-fund`, `engines.node` (el `>=22` inicial se corrigió a `22.x`, ver entrada del 09/12), `npm run verify` documentado en el README y aclaración en el plan de que los warnings 521 salen de los stubs. Descartados con motivo: pin por SHA de las acciones (Dependabot, ver Pendiente) y endurecer el stub del harness (hoy es hermético; archivo preexistente).
 
