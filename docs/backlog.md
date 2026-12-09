@@ -4,14 +4,17 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Pendiente (confirmado)
 
-- [ ] Marcar el check `verify` como required en el ruleset `Main protection`: el workflow ya corre en cada PR a `main` y en cada push a `main`, pero hoy es advisory (un PR puede mergearse con el check en rojo). Requiere agregar `required_status_checks` con el nombre exacto `verify`.
-- [ ] Evaluar Dependabot (semanal) para `github-actions` y `npm`: cubre la actualización de acciones sin pin manual por SHA y las alertas de vulnerabilidades que `npm ci --no-audit` deja de imprimir.
+(nada — todo lo confirmado está resuelto)
 
 ## Descartados
 
 - [x] **[P7] PoC con LLM por indicador (21/10)** — archivado sin desarrollar (GitHub #5, #6, #7, placeholders de marzo 2025 sin adopción en 19 meses). El problema original ("LLM como fuente de datos") quedó resuelto por la integración con la API oficial de datos.gob.ar (v2.0.0) + curación 2000–2024 en JSON. Descarte razonado: **(1)** un LLM en producción exigiría API key en el backend — el repo es 100% público sin secretos, convención explícita — y los LLM inventan valores, inaceptable para datos económicos oficiales; **(2)** como script de curación local sería viable, pero hoy no hace falta (las fuentes publican en formatos ya consumidos); **(3)** chat sobre los datos agrega costos y superficie de abuso en un site público sin auth. Revisitación posible: solo si la fuente oficial se rompe, y como script de curación con humano en el loop, nunca como fuente en vivo.
 
 ## Resueltos (referencia rápida)
+
+- [x] **Dependabot (09/12, PR pendiente)** — `.github/dependabot.yml`: chequeos semanales de `npm` y `github-actions`, minor/patch agrupados (un PR por grupo; majors separados), límite de 5 PRs abiertos. Devuelve la señal de vulnerabilidades que `npm ci --no-audit` dejó de imprimir y mantiene las acciones sin pin manual por SHA.
+
+- [x] **Required check `verify` (09/12)** — ruleset `Main protection` actualizado por API: `required_status_checks` con el context exacto `verify` y `strict_required_status_checks_policy: false` (no exige rama al día). El bypass del dueño (`User rgmamani`, modo `pull_request`) y las reglas previas (PR obligatorio, force-push/delete bloqueados) quedaron intactos. Sin cambios en el repo, por eso no tiene PR.
 
 - [x] **Node de Vercel fijado en 22.x (09/12, PR #39)** — `engines.node` de `package.json` **pisa** el Node.js Version del Project Setting: el `>=22` del fix pass (#37) llevó producción de 24.x a 26.x y habilitó auto-upgrade de majors. Ahora `22.x`, en paridad con el CI (Node 22) y con el mínimo documentado; nota en `AGENTS.md` y piso del README alineado a `>= 22`. Verificado en el build de producción del merge (`26.x` → `22.x`, sin warning de auto-upgrade).
 
