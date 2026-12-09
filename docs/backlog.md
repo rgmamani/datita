@@ -4,7 +4,7 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Pendiente (confirmado)
 
-(nada — todo lo confirmado está resuelto)
+- [ ] Marcar el check `verify` como required en el ruleset `Main protection`: el workflow ya corre en cada PR a `main` y en cada push a `main`, pero hoy es advisory (un PR puede mergearse con el check en rojo). Requiere agregar `required_status_checks` con el nombre exacto `verify`.
 
 ## Descartados
 
@@ -12,7 +12,7 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
-- [x] **CI de verificación (08/12, PR pendiente)** — `.github/workflows/verify.yml` corre `npm run verify` (los dos harness) en PRs a `main` y pushes a `main`, con Node 22, caché de npm, `permissions: contents: read`, timeout de 5 min y cancelación de runs viejos por ref. Sin deploy: Vercel sigue por su integración. `npm run verify` también queda como comando local.
+- [x] **CI de verificación (08/12, PR #35)** — `.github/workflows/verify.yml` corre `npm run verify` (los dos harness) en PRs a `main` y pushes a `main`, con Node 22, caché de npm, `permissions: contents: read`, timeout de 5 min y cancelación de runs viejos por ref. Sin deploy: Vercel sigue por su integración. `npm run verify` también queda como comando local.
 
 - [x] **Fix pass del aviso de serie (08/12, PR #33)** — tras la revisión del PR #31: el harness cubre 6 escenarios (CBT faltante, fallo asimétrico, jubilación caída) y valida el contenido de la última fila; `hasta` sale de `Math.max`; el frontend usa `interpretarRespuestaSerie` (tolera el contrato nuevo `{ datos, meta }` y el viejo array durante el edge-cache) y respeta el `meta` del backend cuando `datos` viene vacío; `#aviso-serie` es `role="status" aria-live="polite"`; `AGENTS.md` documenta los harness. v2.3.1.
 
