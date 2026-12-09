@@ -12,7 +12,9 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
-- [x] **Dependabot (09/12, PR pendiente)** — `.github/dependabot.yml`: chequeos semanales de `npm` y `github-actions`, minor/patch agrupados (un PR por grupo; majors separados), límite de 5 PRs abiertos. Devuelve la señal de vulnerabilidades que `npm ci --no-audit` dejó de imprimir y mantiene las acciones sin pin manual por SHA.
+- [x] **Majors de Dependabot (09/12, PR #42 y #43; v2.4.0)** — primer run del bot: `express` 4.22.3 → 5.3.0 y `debug` 2.6.9 → 4.4.3, ambos majors. El bump de express no rompió nada (no hay wildcards ni `req.param`; `res.sendFile` usa ruta absoluta) y la app quedó en 2.4.0. #43 chocó en `package-lock.json` por el merge previo de #42 y se resolvió con `@dependabot rebase` (el branch quedó con ambos bumps). Verificado: CI del push a `main` en verde, `npm ci` + `npm run verify` local OK y smoke 200 en `/`, `/api/version`, `/api/datos-economicos` y `/api/serie-historica`.
+
+- [x] **Dependabot (09/12, PR #41)** — `.github/dependabot.yml`: chequeos semanales de `npm` y `github-actions`, minor/patch agrupados (un PR por grupo; majors separados), límite de 5 PRs abiertos. Devuelve la señal de vulnerabilidades que `npm ci --no-audit` dejó de imprimir y mantiene las acciones sin pin manual por SHA.
 
 - [x] **Required check `verify` (09/12)** — ruleset `Main protection` actualizado por API: `required_status_checks` con el context exacto `verify` y `strict_required_status_checks_policy: false` (no exige rama al día). El bypass del dueño (`User rgmamani`, modo `pull_request`) y las reglas previas (PR obligatorio, force-push/delete bloqueados) quedaron intactos. Sin cambios en el repo, por eso no tiene PR.
 
