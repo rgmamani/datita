@@ -55,7 +55,7 @@ Sin coma final después del último script (JSON válido).
 - [ ] **Step 2: Verificar que pasa en local (PowerShell)**
 
 Run: `npm run verify`
-Expected: las 6 líneas `OK  <escenario>` + `Todos los escenarios OK`, luego `OK aviso: 8 casos de banner + 6 de respuesta`, exit code 0. (Con la API oficial caída se ven además warnings `No se pudo consultar la API oficial: HTTP 521`: son esperados.)
+Expected: las 6 líneas `OK  <escenario>` + `Todos los escenarios OK`, luego `OK aviso: 8 casos de banner + 6 de respuesta`, exit code 0. Los warnings `No se pudo consultar la API oficial: HTTP 521` vienen de los stubs del harness (que simulan la API caída); el suite no consulta la API real.
 
 - [ ] **Step 3: Verificar que un harness roto devuelve exit 1 (negativo)**
 

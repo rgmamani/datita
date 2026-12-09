@@ -12,7 +12,9 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
-- [x] **CI de verificación (08/12, PR #35)** — `.github/workflows/verify.yml` corre `npm run verify` (los dos harness) en PRs a `main` y pushes a `main`, con Node 22, caché de npm, `permissions: contents: read`, timeout de 5 min y cancelación de runs viejos por ref. Sin deploy: Vercel sigue por su integración. `npm run verify` también queda como comando local.
+- [x] **Fix pass del review del CI (08/12, PR pendiente)** — `cancel-in-progress` solo cancela runs de PR (los de `main` ya no se pisan), `runs-on` fijado a `ubuntu-24.04` (el alias `ubuntu-latest` rotó a 26.04), `npm ci --no-audit --no-fund`, `engines.node >=22` en `package.json`, `npm run verify` documentado en el README y aclaración en el plan de que los warnings 521 salen de los stubs. Descartados con motivo: pin por SHA de las acciones (mejor Dependabot) y endurecer el stub del harness (hoy es hermético; archivo preexistente).
+
+- [x] **CI de verificación (08/12, PR #35)** — `.github/workflows/verify.yml` corre `npm run verify` (los dos harness) en PRs a `main` y pushes a `main`, con Node 22, caché de npm, `permissions: contents: read`, timeout de 5 min y cancelación de runs viejos en cada PR. Sin deploy: Vercel sigue por su integración. `npm run verify` también queda como comando local.
 
 - [x] **Fix pass del aviso de serie (08/12, PR #33)** — tras la revisión del PR #31: el harness cubre 6 escenarios (CBT faltante, fallo asimétrico, jubilación caída) y valida el contenido de la última fila; `hasta` sale de `Math.max`; el frontend usa `interpretarRespuestaSerie` (tolera el contrato nuevo `{ datos, meta }` y el viejo array durante el edge-cache) y respeta el `meta` del backend cuando `datos` viene vacío; `#aviso-serie` es `role="status" aria-live="polite"`; `AGENTS.md` documenta los harness. v2.3.1.
 
