@@ -5,6 +5,7 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 ## Pendiente (confirmado)
 
 - [ ] Marcar el check `verify` como required en el ruleset `Main protection`: el workflow ya corre en cada PR a `main` y en cada push a `main`, pero hoy es advisory (un PR puede mergearse con el check en rojo). Requiere agregar `required_status_checks` con el nombre exacto `verify`.
+- [ ] Evaluar Dependabot (semanal) para `github-actions` y `npm`: cubre la actualización de acciones sin pin manual por SHA y las alertas de vulnerabilidades que `npm ci --no-audit` deja de imprimir.
 
 ## Descartados
 
@@ -12,7 +13,9 @@ Estado de tareas pendientes del proyecto. Mantener actualizado en cada sesión.
 
 ## Resueltos (referencia rápida)
 
-- [x] **Fix pass del review del CI (08/12, PR #37)** — `cancel-in-progress` solo cancela runs de PR (los de `main` ya no se pisan), `runs-on` fijado a `ubuntu-24.04` (el alias `ubuntu-latest` rotó a 26.04), `npm ci --no-audit --no-fund`, `engines.node >=22` en `package.json`, `npm run verify` documentado en el README y aclaración en el plan de que los warnings 521 salen de los stubs. Descartados con motivo: pin por SHA de las acciones (mejor Dependabot) y endurecer el stub del harness (hoy es hermético; archivo preexistente).
+- [x] **Node de Vercel fijado en 22.x (09/12, PR pendiente)** — `engines.node` de `package.json` **pisa** el Node.js Version del Project Setting: el `>=22` del fix pass (#37) llevó producción de 24.x a 26.x y habilitó auto-upgrade de majors. Ahora `22.x`, en paridad con el CI (Node 22) y con el mínimo documentado; nota en `AGENTS.md` y piso del README alineado a `>= 22`. El build de Vercel del merge debe usar 22.x.
+
+- [x] **Fix pass del review del CI (08/12, PR #37)** — `cancel-in-progress` condicionado a PRs (el run en curso de `main` ya no se cancela; en ráfagas queda solo el último pendiente en cola), `runs-on` fijado a `ubuntu-24.04` (el alias `ubuntu-latest` rotó a 26.04), `npm ci --no-audit --no-fund`, `engines.node` (el `>=22` inicial se corrigió a `22.x`, ver entrada del 09/12), `npm run verify` documentado en el README y aclaración en el plan de que los warnings 521 salen de los stubs. Descartados con motivo: pin por SHA de las acciones (Dependabot, ver Pendiente) y endurecer el stub del harness (hoy es hermético; archivo preexistente).
 
 - [x] **CI de verificación (08/12, PR #35)** — `.github/workflows/verify.yml` corre `npm run verify` (los dos harness) en PRs a `main` y pushes a `main`, con Node 22, caché de npm, `permissions: contents: read`, timeout de 5 min y cancelación de runs viejos en cada PR. Sin deploy: Vercel sigue por su integración. `npm run verify` también queda como comando local.
 
