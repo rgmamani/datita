@@ -34,6 +34,7 @@ npx vercel --prod --yes            # deploy manual a producción (repo ya vincul
 ## Deploy Vercel
 
 - Repo vinculado a GitHub (`rgmamani/datita`): **cada push a `main` despliega automático** a https://datita-app.vercel.app (proyecto `datita-app`, team `rgmamanis-projects`). La configuración de deploy vive en `vercel.json`.
+- ⚠️ **Node de Vercel**: sale de `engines.node` de `package.json` (hoy `22.x`), que **pisa** el Node.js Version del Project Setting. Usar un major explícito (`22.x`); nunca `>=22` — Vercel lo mapea al último major (26.x en 12/2026) y además avisa que se auto-actualiza cuando sale uno nuevo (visto en PR #37: producción saltó de 24.x a 26.x sin tocar settings).
 - ⚠️ **Caché de edge al verificar deploys**: después de que un deploy queda READY, `curl` a `datita-app.vercel.app` puede seguir sirviendo el HTML viejo por caché de edge en el POP local (visto con PR #19: el dueño veía el contenido nuevo en su navegador y `curl` el viejo, incluso con query string). Para verificar contenido: abrir en navegador o comparar contra el hostname del deployment; los checks de código de estado (`/` 200, `/api/version`) siguen siendo fiables.
 
 ## Flujo de trabajo (feature branch + PR, con protección de branch)
