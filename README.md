@@ -67,6 +67,8 @@ This section outlines the development setup and processes for this project.
 
 Local development runs with `npm start` (http://localhost:3000). The site is deployed automatically to Vercel on every push to `main` (https://datita-app.vercel.app); deploy configuration lives in `vercel.json`.
 
+`npm run verify` runs the harnesses that cover the `/api/serie-historica` `meta` contract and the truncated-series banner — the same command the CI (`.github/workflows/verify.yml`) runs on every pull request and push to `main`.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit pull requests or open issues to suggest improvements or report bugs.
